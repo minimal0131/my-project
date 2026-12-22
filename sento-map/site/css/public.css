@@ -1,0 +1,46 @@
+/* 写真なしの公開版だけで使う */
+
+/* 一覧のカード: 写真のぶん、文字を主役にして詰める */
+.card.plain { padding: 24px 0 18px; contain-intrinsic-size: auto 340px; }
+.card.plain h3 { margin-top: 0; }
+.card.plain h3 a { color: inherit; text-decoration-color: var(--line); }
+.card.plain h3 a:hover { text-decoration-color: currentColor; }
+
+.areas { max-width: 1440px; margin: auto; padding: 48px var(--gutter) 56px; }
+.areas h2 { font: 700 24px/1.4 var(--mincho); }
+.areas ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 32px; margin-top: 12px; }
+.areas li { display: flex; align-items: center; justify-content: space-between; min-height: 48px; border-bottom: 1px solid var(--line); }
+.areas a { flex: 1; padding: 10px 0; font-weight: 700; }
+.areas span { color: var(--dim); font-size: 14px; }
+.foot .foot-links { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 16px; }
+.foot-links a { display: inline-flex; align-items: center; min-height: 44px; color: #e6cfae; }
+
+/* 施設・地域・確認方法のページ */
+.top { background: var(--inside); border-bottom: 6px solid var(--cloth); }
+.top a { display: block; max-width: 800px; margin: auto; padding: 14px var(--gutter); color: #f6f1e8; font: 700 22px/1.4 var(--mincho); text-decoration: none; }
+.doc { max-width: 800px; margin: auto; padding: 12px var(--gutter) 72px; }
+.crumbs { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--dim); }
+.crumbs li { display: flex; align-items: center; min-height: 44px; }
+.crumbs li + li::before { content: "›"; margin: 0 10px; }
+.crumbs a { padding: 10px 0; }
+.doc h1 { margin-top: 12px; font: 700 clamp(27px, 5vw, 38px)/1.35 var(--mincho); word-break: auto-phrase; text-wrap: balance; }
+.doc h1 small { margin-left: .6em; font: 700 15px/1.4 system-ui, sans-serif; color: var(--bronze); white-space: nowrap; }
+.doc h1 + p:not(.address) { margin-top: 10px; }
+.doc h2 { display: flex; align-items: center; gap: 9px; margin-top: 44px; font: 700 22px/1.4 var(--mincho); }
+.doc h2 + p, .doc h2 + ul { margin-top: 8px; }
+.verdict { margin-top: 24px; padding: 20px 22px 22px; border-radius: 6px; background: var(--surface); }
+.verdict h2 { margin-top: 0; }
+.ground { margin-top: 12px; font-size: 17px; overflow-wrap: anywhere; }
+.ground b { margin-right: .7em; color: var(--bronze); }
+.doc .facts { margin-top: 26px; }
+.dim { margin-top: 8px; font-size: 14px; color: var(--dim); }
+.rows li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; border-bottom: 1px solid var(--line); }
+.rows a { padding: 11px 0; font-weight: 700; }
+.rows span { font-size: 14px; color: var(--dim); overflow-wrap: anywhere; }
+.rows.wide li { display: block; padding: 8px 0 14px; }
+.rows.wide li > a { display: inline-block; font-size: 18px; }
+.rows.wide span { display: block; }
+.rows.wide .why { margin-top: 4px; color: var(--ink); }
+.rows .why a { padding: 0; font-size: inherit; }
+.levels { display: grid; gap: 14px; }
+.levels .level { display: flex; }

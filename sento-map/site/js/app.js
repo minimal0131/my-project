@@ -7,6 +7,7 @@
   const INITIAL = { prefecture: "東京都", level: "all", sauna: false, sort: "near" };
 
   const $ = id => document.getElementById(id);
+  const PHOTOS = FACILITIES.some(f => f.photos); // 写真なしの公開版(tools/build_public.py)では false
   const byId = new Map(FACILITIES.map(f => [f.id, f]));
   const wide = matchMedia("(min-width: 1000px)");
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -67,15 +68,15 @@
 
   function cardHtml(f) {
     const [name, tag] = splitName(f.name);
-    const note = photoNote(f);
+    const note = PHOTOS ? photoNote(f) : "";
     const link = f.website || f.reference;
     const site = link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${f.website ? "公式サイト" : "参考サイト"}</a>` : "";
     const maps = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${name} ${f.address}`);
-    return `<article class="card" id="card-${f.id}" data-id="${f.id}">
-      <div class="photos" data-n="${f.photos.length}">${f.photos.map(([p, color], i) =>
-        `<button type="button" data-photo="${i}" style="background:${color}" aria-label="${esc(name)}の写真${i + 1}を拡大"><img alt="" data-src="${thumb(p, i && f.photos.length > 2 ? "s" : "m")}" decoding="async"></button>`).join("")}</div>
+    return `<article class="card${PHOTOS ? "" : " plain"}" id="card-${f.id}" data-id="${f.id}">
+      ${PHOTOS ? `<div class="photos" data-n="${f.photos.length}">${f.photos.map(([p, color], i) =>
+        `<button type="button" data-photo="${i}" style="background:${color}" aria-label="${esc(name)}の写真${i + 1}を拡大"><img alt="" data-src="${thumb(p, i && f.photos.length > 2 ? "s" : "m")}" decoding="async"></button>`).join("")}</div>` : ""}
       ${note ? `<p class="photo-note">${note}</p>` : ""}
-      <h3 tabindex="-1">${esc(name)}${tag ? `<small>${esc(tag)}</small>` : ""}</h3>
+      <h3 tabindex="-1">${PHOTOS ? esc(name) : `<a href="spot/${f.id}/">${esc(name)}</a>`}${tag ? `<small>${esc(tag)}</small>` : ""}</h3>
       <p class="address">${esc(f.address)}</p>
       <p class="badges"><span class="level">${mark(f)}${LEVEL[f.category]}</span><span class="sauna ${f.sauna}">${SAUNA[f.sauna]}${f.saunaNote ? `（${esc(f.saunaNote)}）` : ""}</span></p>
       <dl class="facts">
@@ -265,18 +266,20 @@
     const to = Math.min(total - 1, Math.max(0, index + step));
     reel.scrollTo({ left: to * reel.clientWidth, behavior: calm.matches ? "auto" : "smooth" });
   }
-  reel.addEventListener("scroll", () => {
-    const i = Math.round(reel.scrollLeft / reel.clientWidth);
-    if (i !== index && i >= 0 && i < total) { index = i; turned(); }
-  }, { passive: true });
-  $("prev").addEventListener("click", () => turn(-1));
-  $("next").addEventListener("click", () => turn(1));
-  $("viewer-close").addEventListener("click", () => viewer.close());
-  viewer.addEventListener("keydown", e => {
-    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-    if (step) { e.preventDefault(); turn(step); }
-  });
-  viewer.addEventListener("close", () => reel.replaceChildren());
+  if (viewer) {
+    reel.addEventListener("scroll", () => {
+      const i = Math.round(reel.scrollLeft / reel.clientWidth);
+      if (i !== index && i >= 0 && i < total) { index = i; turned(); }
+    }, { passive: true });
+    $("prev").addEventListener("click", () => turn(-1));
+    $("next").addEventListener("click", () => turn(1));
+    $("viewer-close").addEventListener("click", () => viewer.close());
+    viewer.addEventListener("keydown", e => {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (step) { e.preventDefault(); turn(step); }
+    });
+    viewer.addEventListener("close", () => reel.replaceChildren());
+  }
 
   /* ---- 操作 ---- */
   const count = (key, value) => FACILITIES.filter(f => f[key] === value).length;
@@ -333,7 +336,11 @@
   new IntersectionObserver(([entry]) => $("open-map").classList.toggle("ready", entry.isIntersecting),
     { rootMargin: "0px 0px -25% 0px" }).observe($("stage"));
 
+  // 施設ページから「#f001」で来たら、その施設の県に切り替えて表示する
+  const linked = byId.get(location.hash.slice(1));
+  if (linked) state.prefecture = linked.prefecture;
   render();
+  if (linked) addEventListener("load", () => showOnMap(linked.id));
   // 広い画面では、写真の読み込みが落ち着いてから地図を用意する
   const idle = window.requestIdleCallback ?? (fn => setTimeout(fn, 300));
   addEventListener("load", () => { if (wide.matches) idle(() => openMap()); });

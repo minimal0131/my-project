@@ -1,3 +1,5 @@
 # 写真は画像検索で集めたもので再公開の可否が未確認のため、公開リポジトリには含めない
 site/assets/
 site/thumbs/
+# 公開版は tools/build_public.py で生成する
+public/

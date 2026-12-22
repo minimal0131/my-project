@@ -9,13 +9,24 @@
 python3 -m http.server 8000 -d site    # http://localhost:8000
 ```
 
+## 写真なしの一般公開版
+
+```bash
+python3 tools/build_public.py          # public/ に生成(Pillow不要)
+```
+
+写真とその取得元を含まない。施設・地域ごとのページとサイトマップも作る。
+公開は `.github/workflows/publish-public.yml` を手動で実行したときだけ行われる
+(事前に GitHub の Settings > Pages で Source を「GitHub Actions」にする)。
+
 ## 構成
 
 ```
 data/facilities.json   正本データ(CSVは同内容の確認用)
 data/photo-sources.json  2026-12-22に差し替え・追加した35施設の写真の取得元
 tools/build.py         データとサムネイルの生成(要 Pillow)
-site/                  公開するフォルダ
+tools/build_public.py  写真なしの一般公開版の生成
+site/                  写真つきの手元用。このまま一般公開しない
   index.html  css/style.css  js/app.js
   js/data.js           生成物。直接編集しない
   js/prefectures.js    都道府県界(地図タイルが届かないときの下地)
