@@ -1,6 +1,6 @@
 # 銭湯MAP
 
-タトゥーOKとされる銭湯・日帰り温泉93施設のカタログ(静的サイト)。
+タトゥーOKとされる銭湯・日帰り温泉109施設のカタログ(静的サイト)。
 料金・サウナの有無・定休日は2026-12-16調査・2026-12-22更新時点、車時間は朝霞駅からの目安。
 
 ## 見る
@@ -13,14 +13,14 @@ python3 -m http.server 8000 -d site    # http://localhost:8000
 
 ```
 data/facilities.json   正本データ(CSVは同内容の確認用)
-data/photo-sources.json  2026-12-22に差し替えた19施設の写真の取得元
+data/photo-sources.json  2026-12-22に差し替え・追加した35施設の写真の取得元
 tools/build.py         データとサムネイルの生成(要 Pillow)
 site/                  公開するフォルダ
   index.html  css/style.css  js/app.js
   js/data.js           生成物。直接編集しない
   js/prefectures.js    都道府県界(地図タイルが届かないときの下地)
   vendor/leaflet/      地図ライブラリ 1.9.4
-  assets/              元写真327枚(リポジトリには含めない)
+  assets/              元写真387枚(リポジトリには含めない)
   thumbs/              一覧用サムネイル(生成物。同上)
 ```
 

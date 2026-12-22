@@ -25,6 +25,9 @@ LEAD = {"f001": 2, "f002": 4, "f011": 2, "f013": 3, "f015": 2, "f018": 3, "f023"
 # 内観写真はあるが、浴槽が写った写真を確認できていない施設(2026-12-22に目視で確認)
 NO_TUB = {"f036", "f081"}
 
+# 確認できた写真が外観だけの施設
+EXTERIOR_ONLY = {"f108"}
+
 
 def make_thumbs(rel):
     src = SITE / rel
@@ -52,6 +55,8 @@ def main():
         f["photos"] = [[Path(i).stem, colors[i]] for i in order]
         if f["id"] in NO_TUB:
             f["photoNote"] = "no-tub"
+        elif f["id"] in EXTERIOR_ONLY:
+            f["photoNote"] = "exterior"
     body = ",\n".join(json.dumps(f, ensure_ascii=False, separators=(",", ":")) for f in facilities)
     (SITE / "js/data.js").write_text(
         "// tools/build.py が生成。直接編集せず data/facilities.json を直して再生成する。\n"

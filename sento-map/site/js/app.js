@@ -55,6 +55,7 @@
     const n = f.photos.length;
     if (!n) return "写真未確認（この施設と確認できた写真がありません）";
     if (f.photoNote === "no-tub") return `浴槽の写真は未確認です（内観・外観の写真${n}枚。他施設の写真では埋めていません）`;
+    if (f.photoNote === "exterior") return "内観・浴槽の写真は未確認です（外観の写真のみ。他施設の写真では埋めていません）";
     if (n < 4) return `写真は出典で確認できた${n}枚のみ（他施設の写真では埋めていません）`;
     return "";
   }
