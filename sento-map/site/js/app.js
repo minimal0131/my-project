@@ -12,7 +12,8 @@
   const byId = new Map(FACILITIES.map(f => [f.id, f]));
   const wide = matchMedia("(min-width: 1000px)");
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const state = { ...INITIAL, here: null };
+  // 施設ページから戻ったときや再読み込みで、条件と現在地順を引き継ぐ
+  const state = { ...INITIAL, here: null, ...history.state?.filters };
   let shown = [];
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -128,6 +129,7 @@
 
   function change(patch) {
     Object.assign(state, patch);
+    history.replaceState({ filters: { ...state } }, "");
     render();
     // 一覧の途中で条件を変えたら先頭へ戻す
     const top = $("stage").getBoundingClientRect().top + scrollY - $("bar").offsetHeight;
@@ -232,7 +234,7 @@
   }
   const highlight = (id, on) => pins.get(id)?.getElement()?.classList.toggle("on", on);
 
-  const behind = () => [document.querySelector(".noren"), $("intro"), $("bar"), $("list"), document.querySelector(".foot")];
+  const behind = () => [document.querySelector(".noren"), $("intro"), $("bar"), $("list"), document.querySelector(".areas"), document.querySelector(".foot")].filter(Boolean);
   function toggleSheet(open) {
     if (open === document.body.classList.contains("map-open")) return;
     document.body.classList.toggle("map-open", open);
@@ -349,7 +351,8 @@
 
   // 施設ページから「#f001」で来たら、その施設の県に切り替えて表示する
   const linked = byId.get(location.hash.slice(1));
-  if (linked) state.prefecture = linked.prefecture;
+  if (linked && !history.state?.filters) state.prefecture = linked.prefecture;
+  if (state.here && $("nearby")) $("nearby").hidden = true;
   render();
   if (linked) addEventListener("load", () => showOnMap(linked.id));
   // 広い画面では、写真の読み込みが落ち着いてから地図を用意する
