@@ -5,7 +5,7 @@
 
 - トップ(site/index.html を写真なしに変換) + 施設ページ + 地域ページ + 確認方法 + 404 + サイトマップ
 - 施設の内容は data/facilities.json のとおり。写真とその取得元は一切含めない。
-- 公開版では「★最寄り」の印を外す(作成者の生活圏に関わる印のため)。
+- 「★最寄り」の印と車時間・起点の駅は作成者の生活圏に関わるため、公開版には出さない。
 """
 import json
 import math
@@ -46,13 +46,6 @@ def linkify(text):
                    for i, p in enumerate(parts))
 
 
-def drive(minutes):
-    if minutes is None:
-        return "車では到達不可"
-    h, m = divmod(minutes, 60)
-    return "約" + (f"{h}時間" if h else "") + (f"{m}分" if m or not h else "")
-
-
 def km(a, b):
     r = math.pi / 180
     h = (math.sin((b["lat"] - a["lat"]) * r / 2) ** 2
@@ -83,7 +76,7 @@ def head_meta(title, desc, path):
 
 def foot(up):
     return f"""<footer class="foot">
-  <p>料金・サウナの有無・定休日は{DATES}時点のもの、車での所要時間・距離は朝霞駅からの目安（渋滞を含まない）です。口コミの施設は公式発表ではありません。施設の方針・料金・定休日・設備は変わることがあるので、遠出の前は公式情報で再確認してください。</p>
+  <p>料金・サウナの有無・定休日は{DATES}時点のものです。口コミの施設は公式発表ではありません。施設の方針・料金・定休日・設備は変わることがあるので、遠出の前は公式情報で再確認してください。</p>
   <p class="foot-links"><a href="{up}">一覧と地図</a><a href="{up}about/">確認方法とこのサイトについて</a><a href="{REPORT}" rel="noopener noreferrer">間違いを知らせる</a></p>
 </footer>"""
 
@@ -144,7 +137,6 @@ def spot(f, everyone):
     near = [g for g in near if km(f, g) <= 60]
     near_html = "".join(f'<li><a href="../{g["id"]}/">{escape(split_name(g["name"])[0])}</a><span>{LEVEL[g["category"]]}・直線{km(f, g):.1f}km</span></li>' for g in near)
     recheck = '<p class="basis"><b>要確認</b>料金・定休日は公式情報で確認できていません</p>' if f.get("recheck") else ""
-    far = f'<small>{f["driveKm"]}km</small>' if f.get("driveKm") is not None else ""
     body = f"""<h1>{escape(name)}{f"<small>{escape(tag)}</small>" if tag else ""}</h1>
 <p class="address">{escape(f["address"])}</p>
 {badges(f)}
@@ -155,7 +147,6 @@ def spot(f, everyone):
 </section>
 <dl class="facts">
 <div><dt>料金</dt><dd>{escape(f["priceText"])}</dd></div>
-<div><dt>朝霞駅から車で</dt><dd>{drive(f["driveMin"])}{far}</dd></div>
 <div><dt>定休日</dt><dd{' class="long"' if len(closed(f)) > 14 else ""}>{escape(closed(f))}</dd></div>
 </dl>
 <p class="text">{linkify(f["features"])}</p>
@@ -180,9 +171,9 @@ def area_page(slug, area, spots):
     counts = "、".join(f"{LEVEL[k]}{v}件" for k, v in n.items() if v)
     title = f"{area}のタトゥーOKとされる銭湯・日帰り温泉{len(spots)}件｜銭湯MAP"
     desc = f"{area}でタトゥーOKとされる銭湯・日帰り温泉{len(spots)}件（{counts}）。根拠・料金・定休日・サウナの有無つき。{DATES}。"
-    body = f"<h1>{area}のタトゥーOKとされる銭湯・日帰り温泉</h1>\n<p>{len(spots)}件（{counts}）。確度の高い順、同じ確度では朝霞駅から近い順に並べています。</p>\n"
+    body = f"<h1>{area}のタトゥーOKとされる銭湯・日帰り温泉</h1>\n<p>{len(spots)}件（{counts}）。確度の高い順、同じ確度では住所の順に並べています。</p>\n"
     for k in ("official", "timewindow", "review"):
-        group = sorted((f for f in spots if f["category"] == k), key=lambda f: f["driveMin"] if f["driveMin"] is not None else math.inf)
+        group = sorted((f for f in spots if f["category"] == k), key=lambda f: f["address"])
         if not group:
             continue
         rows = "".join(
@@ -214,7 +205,7 @@ def about(total):
 <h2>位置情報とプライバシー</h2>
 <p>「現在地から近い順」を選んだときだけ位置情報を使います。計算はお使いの端末の中で行い、このサイトには送られません。Cookieやアクセス解析は使っていません。ただし地図を開くと、表示範囲の地図画像を国土地理院のサーバーから読み込みます。サイトを配信しているGitHubも、接続元のIPアドレスを記録する場合があります。</p>
 <h2>出典</h2>
-<p>地図は<a href="https://maps.gsi.go.jp/development/ichiran.html" rel="noopener noreferrer">地理院タイル</a>、都道府県界は地球地図日本（国土地理院）を加工したもの、車時間はOpenStreetMapのデータを使うOSRMで計算した目安です（© <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer">OpenStreetMap contributors</a>）。題字はYuji Syuku（SIL Open Font License 1.1）です。</p>"""
+<p>地図は<a href="https://maps.gsi.go.jp/development/ichiran.html" rel="noopener noreferrer">地理院タイル</a>、都道府県界は地球地図日本（国土地理院）を加工したものです。題字はYuji Syuku（SIL Open Font License 1.1）です。</p>"""
     crumbs = [("銭湯MAP", ""), ("確認方法とこのサイトについて", path)]
     page(path, title, desc, crumbs, body, head_meta(title, desc, path) + crumbs_ld(crumbs))
     return path
@@ -235,6 +226,8 @@ def home(areas, total):
     html = swap(html, '<link rel="stylesheet" href="css/style.css">', '<link rel="stylesheet" href="css/style.css">\n<link rel="stylesheet" href="css/public.css">')
     html = re.sub(r'\n<dialog class="viewer".*?</dialog>', "", html, flags=re.S)
     html = swap(html, "施設一覧の表示にはJavaScriptが必要です。", "絞り込みと地図にはJavaScriptが必要です。施設はページ下部の地域一覧からも見られます。")
+    html = swap(html, '<option value="near">朝霞駅から近い順</option>', '<option value="level">確度の高い順</option>')
+    html = swap(html, '    <p class="error" id="error"', '    <p class="nearby" id="nearby"><button type="button" class="solid">現在地から近い順に並べる</button></p>\n    <p class="error" id="error"')
     links = "".join(f'<li><a href="area/{s}/">{a}</a><span>{n}件</span></li>' for s, a, n in areas)
     i = html.index('<footer class="foot">')
     j = html.index("</footer>", i) + len("</footer>")
@@ -244,7 +237,8 @@ def home(areas, total):
 def main():
     data = json.loads((ROOT / "data/facilities.json").read_text("utf-8"))
     for f in data:
-        f.pop("images")
+        for key in ("images", "driveMin", "driveKm"):
+            f.pop(key)
         f["name"] = re.sub(r"\s*★最寄り$", "", f["name"])
         f["features"] = f.get("features") or ""
     if OUT.exists():
@@ -268,6 +262,9 @@ def main():
                                      + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{UPDATED}</lastmod></url>\n" for p in paths) + "</urlset>\n", "utf-8")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n", "utf-8")
     (OUT / ".nojekyll").touch()
+    for p in [*OUT.rglob("*.html"), *OUT.rglob("*.js")]:
+        text = p.read_text("utf-8")
+        assert not re.search(r"朝霞駅|最寄り|drive(Min|Km)\"|35\.79703", text), f"公開しない情報が残っている: {p}"
     print(f"{len(data)}施設 / {len(paths)}ページ → {OUT} ({BASE})")
 
 

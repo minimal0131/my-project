@@ -1,4 +1,5 @@
 // tools/build.py が生成。直接編集せず data/facilities.json を直して再生成する。
+window.HOME={"name": "朝霞駅", "lat": 35.79703, "lng": 139.60022};
 window.FACILITIES=[
 {"id":"f001","name":"天然温泉 湯どんぶり栄湯","address":"東京都台東区日本堤1-4-5","prefecture":"東京都","category":"official","sauna":"yes","basis":"公式確認","features":"天然温泉・露天の釜風呂どんぶり湯・炭酸泉・サウナ","priceText":"大人600円","priceYen":600,"closed":"水曜定休","driveMin":30,"driveKm":23.8,"lat":35.725365,"lng":139.798645,"photos":[["f001-2","#a2a2a1"],["f001-1","#807474"],["f001-3","#687289"],["f001-4","#5e5955"]]},
 {"id":"f002","name":"浅草天然温泉 日の出湯","address":"東京都台東区元浅草2-10-5","prefecture":"東京都","category":"official","sauna":"yes","saunaNote":"スチーム・男女週替わり","basis":"公式確認","features":"天然温泉・古代檜の浴槽・露天岩風呂は男女週替わり","priceText":"大人600円","priceYen":600,"closed":"水曜定休","driveMin":30,"driveKm":24.3,"lat":35.710606,"lng":139.784256,"photos":[["f002-4","#858f6e"],["f002-1","#665d54"],["f002-2","#81745c"],["f002-3","#887562"]]},

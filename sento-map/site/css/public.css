@@ -6,6 +6,10 @@
 .card.plain h3 a { color: inherit; text-decoration-color: var(--line); }
 .card.plain h3 a:hover { text-decoration-color: currentColor; }
 
+.nearby { margin-top: 10px; }
+.card.plain .facts:not(:has(div:nth-child(3))) { grid-template-columns: 1fr 1fr; }
+.doc .facts { grid-template-columns: 1fr 1fr; }
+
 .areas { max-width: 1440px; margin: auto; padding: 48px var(--gutter) 56px; }
 .areas h2 { font: 700 24px/1.4 var(--mincho); }
 .areas ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 32px; margin-top: 12px; }

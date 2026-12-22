@@ -29,6 +29,10 @@ NO_TUB = {"f036", "f081"}
 EXTERIOR_ONLY = {"f108"}
 
 
+# 車時間の起点。公開版(build_public.py)には出さない
+HOME = {"name": "朝霞駅", "lat": 35.79703, "lng": 139.60022}
+
+
 def make_thumbs(rel):
     src = SITE / rel
     with Image.open(src) as im:
@@ -60,6 +64,7 @@ def main():
     body = ",\n".join(json.dumps(f, ensure_ascii=False, separators=(",", ":")) for f in facilities)
     (SITE / "js/data.js").write_text(
         "// tools/build.py が生成。直接編集せず data/facilities.json を直して再生成する。\n"
+        f"window.HOME={json.dumps(HOME, ensure_ascii=False)};\n"
         f"window.FACILITIES=[\n{body}\n];\n", "utf-8")
     print(f"{len(facilities)}施設 / 写真{len(colors)}枚")
 

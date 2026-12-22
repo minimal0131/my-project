@@ -15,7 +15,7 @@ python3 -m http.server 8000 -d site    # http://localhost:8000
 python3 tools/build_public.py          # public/ に生成(Pillow不要)
 ```
 
-写真とその取得元を含まない。施設・地域ごとのページとサイトマップも作る。
+写真とその取得元、朝霞駅からの車時間を含まない。施設・地域ごとのページとサイトマップも作る。
 公開は `.github/workflows/publish-public.yml` を手動で実行したときだけ行われる
 (事前に GitHub の Settings > Pages で Source を「GitHub Actions」にする)。
 

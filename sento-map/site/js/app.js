@@ -1,10 +1,11 @@
 "use strict";
 {
   const FACILITIES = window.FACILITIES;
-  const ASAKA = { lat: 35.79703, lng: 139.60022 };
+  const HOME = window.HOME; // 車時間の起点。公開版にはない
   const LEVEL = { official: "公式確認", review: "口コミ", timewindow: "時間帯条件" };
+  const LEVEL_ORDER = ["official", "timewindow", "review"];
   const SAUNA = { yes: "サウナあり", no: "サウナなし", paused: "サウナ休止中", unknown: "サウナ未確認" };
-  const INITIAL = { prefecture: "東京都", level: "all", sauna: false, sort: "near" };
+  const INITIAL = { prefecture: "東京都", level: "all", sauna: false, sort: HOME ? "near" : "level" };
 
   const $ = id => document.getElementById(id);
   const PHOTOS = FACILITIES.some(f => f.photos); // 写真なしの公開版(tools/build_public.py)では false
@@ -19,7 +20,7 @@
   const photo = name => `assets/${name}.jpg`;
   const mark = f => `<span class="mark ${f.category}"></span>`;
 
-  // 施設名の「※男性専用」「★最寄り」は名前と分けて見せる
+  // 施設名の「※男性専用」「★天然温泉」は名前と分けて見せる
   const splitName = name => name.match(/^(.*?)\s*([※★].*)?$/).slice(1);
 
   // 本文中のURLはホスト名のリンクにする
@@ -44,6 +45,7 @@
     const compare = {
       near: (a, b) => near(a) - near(b),
       price: (a, b) => a.priceYen - b.priceYen || near(a) - near(b),
+      level: (a, b) => LEVEL_ORDER.indexOf(a.category) - LEVEL_ORDER.indexOf(b.category) || a.address.localeCompare(b.address, "ja"),
       here: (a, b) => km(state.here, a) - km(state.here, b),
     }[state.sort];
     return FACILITIES.filter(f =>
@@ -66,6 +68,12 @@
     return `<dt>定休日</dt><dd${f.closed.length > 14 ? ' class="long"' : ""}>${esc(f.closed)}</dd>`;
   }
 
+  function placeHtml(f) {
+    const far = state.here && `直線${km(state.here, f).toFixed(1)}km`;
+    if (!HOME) return far ? `<div><dt>現在地から</dt><dd>${far}</dd></div>` : "";
+    return `<div><dt>${HOME.name}から車で</dt><dd>${driveText(f.driveMin)}${f.driveKm != null ? `<small>${f.driveKm}km</small>` : ""}${far ? `<small>現在地から${far}</small>` : ""}</dd></div>`;
+  }
+
   function cardHtml(f) {
     const [name, tag] = splitName(f.name);
     const note = PHOTOS ? photoNote(f) : "";
@@ -81,7 +89,7 @@
       <p class="badges"><span class="level">${mark(f)}${LEVEL[f.category]}</span><span class="sauna ${f.sauna}">${SAUNA[f.sauna]}${f.saunaNote ? `（${esc(f.saunaNote)}）` : ""}</span></p>
       <dl class="facts">
         <div><dt>料金</dt><dd>${esc(f.priceText)}</dd></div>
-        <div><dt>朝霞駅から車で</dt><dd>${driveText(f.driveMin)}${f.driveKm != null ? `<small>${f.driveKm}km</small>` : ""}${state.here ? `<small>現在地から直線${km(state.here, f).toFixed(1)}km</small>` : ""}</dd></div>
+        ${placeHtml(f)}
         <div>${closedHtml(f)}</div>
       </dl>
       ${f.features ? `<p class="text">${linkify(f.features)}</p>` : ""}
@@ -148,13 +156,15 @@
       $("sort").value = state.sort;
       showError(message);
     };
-    if (!navigator.geolocation) return fail("この環境では位置情報が使えません。朝霞駅基準で表示しています。");
+    if (!navigator.geolocation) return fail("この環境では位置情報が使えません。" + (HOME ? `${HOME.name}基準で表示しています。` : "都道府県から選んでください。"));
     $("here").textContent = "現在地を取得中…";
     navigator.geolocation.getCurrentPosition(({ coords }) => {
       state.here = { lat: coords.latitude, lng: coords.longitude };
       $("here").textContent = "現在地へ移動";
       showError("");
-      change({ sort: "here" });
+      // 公開版は全国の人が使うので、県の絞り込みを外して近い順にする
+      change(HOME ? { sort: "here" } : { sort: "here", prefecture: "all" });
+      if ($("nearby")) $("nearby").hidden = true;
       if (moveMap && map) map.setView(state.here, 13);
     }, () => fail("現在地を取得できませんでした。位置情報の許可を確認してください。"), { timeout: 10000 });
   }
@@ -212,13 +222,13 @@
       pin.on("popupclose", () => highlight(f.id, false));
       return [f.id, pin.addTo(pinLayer)];
     }));
-    const origin = state.here ?? ASAKA;
-    L.marker(origin, { interactive: false, keyboard: false, icon: L.divIcon({ className: "origin", iconSize: [64, 20], html: `<span>${state.here ? "現在地" : "朝霞駅"}</span>` }) }).addTo(pinLayer);
+    const origin = state.here ?? HOME;
+    if (origin) L.marker(origin, { interactive: false, keyboard: false, icon: L.divIcon({ className: "origin", iconSize: [64, 20], html: `<span>${state.here ? "現在地" : HOME.name}</span>` }) }).addTo(pinLayer);
     fit();
   }
   function fit() {
-    if (!shown.length) return void map.setView(ASAKA, 10);
-    map.fitBounds(L.latLngBounds([...shown, state.here ?? ASAKA].map(p => [p.lat, p.lng])), { padding: [36, 36], maxZoom: 14, animate: false });
+    if (!shown.length) return void map.setView(state.here ?? HOME ?? [36.2, 138.2], state.here || HOME ? 10 : 5);
+    map.fitBounds(L.latLngBounds([...shown, state.here ?? HOME].filter(Boolean).map(p => [p.lat, p.lng])), { padding: [36, 36], maxZoom: 14, animate: false });
   }
   const highlight = (id, on) => pins.get(id)?.getElement()?.classList.toggle("on", on);
 
@@ -296,6 +306,7 @@
   $("prefecture").addEventListener("change", e => change({ prefecture: e.target.value }));
   $("level").addEventListener("change", e => change({ level: e.target.value }));
   $("sort").addEventListener("change", e => e.target.value === "here" ? locate(false) : change({ sort: e.target.value }));
+  $("nearby")?.addEventListener("click", () => locate(true));
   $("sauna").addEventListener("click", () => change({ sauna: !state.sauna }));
   $("reset").addEventListener("click", () => change({ prefecture: "all", level: "all", sauna: false }));
 
