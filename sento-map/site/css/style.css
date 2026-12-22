@@ -290,7 +290,7 @@ a { color: var(--bronze); text-underline-offset: 3px; }
 @media (min-width: 1440px) { .map { margin-right: calc(720px - 50vw); } }
 
 /* Leaflet の上書き */
-.leaflet-tile-pane { filter: var(--tiles); }
+.leaflet-tile-pane { filter: var(--tiles); opacity: .7; }
 #map .leaflet-control-attribution a { color: var(--bronze); }
 .leaflet-container .leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 85%, transparent); color: var(--dim); font-size: 11px; }
 .leaflet-bar.leaflet-control a { width: 44px; height: 44px; line-height: 44px; background: var(--surface); color: var(--ink); border-color: var(--line); }

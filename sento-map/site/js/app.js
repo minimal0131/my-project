@@ -162,7 +162,7 @@
   function load(tag, attrs) {
     return new Promise((resolve, reject) => {
       const el = Object.assign(document.createElement(tag), attrs, { onload: resolve, onerror: reject });
-      document.head.append(el);
+      document.head.prepend(el); // 自前のCSSが後勝ちになるよう先頭へ
     });
   }
   function openMap() {
