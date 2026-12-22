@@ -53,22 +53,22 @@
 
   function photoNote(f) {
     const n = f.photos.length;
-    if (f.photoNote === "bath-unconfirmed") return `浴室写真未確認（出典で確認できた外観等の写真${n}枚のみ。他施設の写真では埋めていません）`;
-    if (f.photoNote === "exterior-only") return "掲載写真は外観・看板・館内図のみです（浴室の写真はありません）";
+    if (!n) return "写真未確認（この施設と確認できた写真がありません）";
+    if (f.photoNote === "no-tub") return `浴槽の写真は未確認です（内観・外観の写真${n}枚。他施設の写真では埋めていません）`;
     if (n < 4) return `写真は出典で確認できた${n}枚のみ（他施設の写真では埋めていません）`;
     return "";
   }
 
   function closedHtml(f) {
     if (!f.closed) return `<dt>定休日</dt><dd class="long">${/休/.test(f.features) ? "下の特徴欄に記載" : "記載なし"}</dd>`;
-    // 定休日欄に住所などのメモが入っている施設は、原文のまま小さく出す
-    const memo = f.closed.includes("、");
-    return `<dt>${memo ? "定休日・メモ" : "定休日"}</dt><dd${memo ? ' class="long"' : ""}>${esc(f.closed)}</dd>`;
+    return `<dt>定休日</dt><dd${f.closed.length > 14 ? ' class="long"' : ""}>${esc(f.closed)}</dd>`;
   }
 
   function cardHtml(f) {
     const [name, tag] = splitName(f.name);
     const note = photoNote(f);
+    const link = f.website || f.reference;
+    const site = link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${f.website ? "公式サイト" : "参考サイト"}</a>` : "";
     const maps = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${name} ${f.address}`);
     return `<article class="card" id="card-${f.id}" data-id="${f.id}">
       <div class="photos" data-n="${f.photos.length}">${f.photos.map(([p, color], i) =>
@@ -84,7 +84,8 @@
       </dl>
       ${f.features ? `<p class="text">${linkify(f.features)}</p>` : ""}
       <p class="basis"><b>根拠</b>${linkify(f.basis)}</p>
-      <p class="actions"><a href="${maps}" target="_blank" rel="noopener noreferrer">Googleマップで開く</a><button type="button" data-locate>地図で位置を見る</button></p>
+      ${f.recheck ? `<p class="basis"><b>要確認</b>料金・定休日は公式情報で確認できていません</p>` : ""}
+      <p class="actions">${site}<a href="${maps}" target="_blank" rel="noopener noreferrer">Googleマップで開く</a><button type="button" data-locate>地図で位置を見る</button></p>
     </article>`;
   }
 

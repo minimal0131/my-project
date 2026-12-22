@@ -19,15 +19,11 @@ SIZES = {"s": (320, 70), "m": (720, 72)}
 
 # 1枚目が外観などの施設で、一覧の先頭に出す浴室写真の番号(目視で選定)。
 # 表示順だけを変え、facilities.json の images は変更しない。
-LEAD = {"f001": 2, "f002": 4, "f011": 2, "f015": 2, "f018": 3, "f023": 2,
+LEAD = {"f001": 2, "f002": 4, "f011": 2, "f013": 3, "f015": 2, "f018": 3, "f023": 2,
         "f027": 2, "f030": 2, "f040": 2, "f044": 3, "f060": 2, "f079": 2}
 
-# 出典で浴室写真を確認できていない施設(旧版の BATH_PHOTO_UNCONFIRMED と同じ)
-BATH_UNCONFIRMED = {"f056", "f057", "f063", "f067", "f068", "f070", "f071", "f081"}
-
-# 掲載写真が4枚とも外観・看板・館内図の施設(2026-12-22に目視で確認)
-EXTERIOR_ONLY = {"f005", "f013", "f019", "f025", "f036", "f058", "f061", "f072",
-                 "f080", "f086"}
+# 内観写真はあるが、浴槽が写った写真を確認できていない施設(2026-12-22に目視で確認)
+NO_TUB = {"f036", "f081"}
 
 
 def make_thumbs(rel):
@@ -54,10 +50,8 @@ def main():
         if f["id"] in LEAD:
             order.insert(0, order.pop(LEAD[f["id"]] - 1))
         f["photos"] = [[Path(i).stem, colors[i]] for i in order]
-        if f["id"] in BATH_UNCONFIRMED:
-            f["photoNote"] = "bath-unconfirmed"
-        elif f["id"] in EXTERIOR_ONLY:
-            f["photoNote"] = "exterior-only"
+        if f["id"] in NO_TUB:
+            f["photoNote"] = "no-tub"
     body = ",\n".join(json.dumps(f, ensure_ascii=False, separators=(",", ":")) for f in facilities)
     (SITE / "js/data.js").write_text(
         "// tools/build.py が生成。直接編集せず data/facilities.json を直して再生成する。\n"

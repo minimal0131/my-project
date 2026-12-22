@@ -1,7 +1,7 @@
 # 銭湯MAP
 
 タトゥーOKとされる銭湯・日帰り温泉93施設のカタログ(静的サイト)。
-料金・サウナの有無・定休日は2026-12-16調査時点、車時間は朝霞駅からの目安。
+料金・サウナの有無・定休日は2026-12-16調査・2026-12-22更新時点、車時間は朝霞駅からの目安。
 
 ## 見る
 
@@ -13,24 +13,26 @@ python3 -m http.server 8000 -d site    # http://localhost:8000
 
 ```
 data/facilities.json   正本データ(CSVは同内容の確認用)
+data/photo-sources.json  2026-12-22に差し替えた19施設の写真の取得元
 tools/build.py         データとサムネイルの生成(要 Pillow)
 site/                  公開するフォルダ
   index.html  css/style.css  js/app.js
   js/data.js           生成物。直接編集しない
   js/prefectures.js    都道府県界(地図タイルが届かないときの下地)
   vendor/leaflet/      地図ライブラリ 1.9.4
-  assets/              元写真308枚(リポジトリには含めない)
+  assets/              元写真327枚(リポジトリには含めない)
   thumbs/              一覧用サムネイル(生成物。同上)
 ```
 
 ## データや写真を直したら
 
 `data/facilities.json` か `site/assets/` を更新し、`python3 tools/build.py` を実行する。
+公式情報で料金・定休日を確認できていない施設は `recheck: true` とし、カードに「要確認」と出す。
 一覧の先頭に出す写真は `tools/build.py` の `LEAD` で指定する。
 
 ## 写真について
 
-写真は画像検索で集めたもので、再公開の可否を確認していない。
+写真は画像検索や各施設・組合・紹介サイトから集めたもので、再公開の可否を確認していない。
 公開リポジトリに載せないよう `.gitignore` で除外しているため、クローンした場合は
 書き出しZIPの `site/assets/` を置いてから `tools/build.py` を実行する。
 
