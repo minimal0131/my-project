@@ -207,21 +207,30 @@ a { color: var(--bronze); text-underline-offset: 3px; }
 .empty { padding: 72px 0; text-align: center; }
 .empty button { margin-top: 16px; }
 
-.card { padding: 20px 0 36px; border-bottom: 1px solid var(--line); content-visibility: auto; contain-intrinsic-size: auto 660px; }
+.card { padding: 20px 0 36px; border-bottom: 1px solid var(--line); content-visibility: auto; contain-intrinsic-size: auto 560px; }
 .card:last-of-type { border: 0; }
+.strip { position: relative; }
+/* 写真は2枚ずつ見せ、残りは横に送る(最大4枚) */
 .photos {
-  display: grid; gap: 4px;
-  grid-template: repeat(6, 1fr) / 3fr 1fr;
-  aspect-ratio: 16 / 9.6;
-  overflow: hidden;
-  border-radius: 6px;
+  display: flex; gap: 6px; border-radius: 6px;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
 }
-.photos button { grid-row: span 2; padding: 0; border: 0; overflow: hidden; }
-.photos button:first-child { grid-row: 1 / -1; }
-.photos[data-n="1"] { grid-template-columns: 1fr; }
-.photos[data-n="2"] { grid-template-columns: 1fr 1fr; }
-.photos[data-n="2"] button { grid-row: 1 / -1; }
-.photos[data-n="3"] button:not(:first-child) { grid-row: span 3; }
+.photos::-webkit-scrollbar { display: none; }
+.photos button { flex: 0 0 calc(50% - 3px); aspect-ratio: 1; padding: 0; border: 0; overflow: hidden; scroll-snap-align: start; }
+.photos[data-n="1"] button { flex-basis: 100%; aspect-ratio: 2; }
+.slide {
+  position: absolute; top: 50%; width: 44px; height: 44px; margin-top: -22px; padding: 0;
+  border: 0; background: none; color: #fff;
+}
+.slide::before {
+  content: "›"; display: block; width: 32px; height: 32px; margin: auto;
+  border-radius: 50%; background: rgb(28 24 20 / .76); font: 24px/28px system-ui, sans-serif;
+}
+.slide.prev::before { content: "‹"; }
+.slide.prev { left: 0; }
+.slide.next { right: 0; }
+.slide[hidden] { display: none; }
+@media (min-width: 600px) { .photos button { aspect-ratio: 4 / 3; } }
 .photos img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
 .photos img:not([src]) { visibility: hidden; }
 @media (hover: hover) { .photos button:hover img { transform: scale(1.035); } }

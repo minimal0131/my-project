@@ -82,8 +82,8 @@
     const site = link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${f.website ? "公式サイト" : "参考サイト"}</a>` : "";
     const maps = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${name} ${f.address}`);
     return `<article class="card${PHOTOS ? "" : " plain"}" id="card-${f.id}" data-id="${f.id}">
-      ${PHOTOS ? `<div class="photos" data-n="${f.photos.length}">${f.photos.map(([p, color], i) =>
-        `<button type="button" data-photo="${i}" style="background:${color}" aria-label="${esc(name)}の写真${i + 1}を拡大"><img alt="" data-src="${thumb(p, i && f.photos.length > 2 ? "s" : "m")}" decoding="async"></button>`).join("")}</div>` : ""}
+      ${PHOTOS ? `<div class="strip"><div class="photos" data-n="${f.photos.length}">${f.photos.map(([p, color], i) =>
+        `<button type="button" data-photo="${i}" style="background:${color}" aria-label="${esc(name)}の写真${i + 1}を拡大"><img alt="" data-src="${thumb(p, f.photos.length > 1 && innerWidth < 600 ? "s" : "m")}" decoding="async"></button>`).join("")}</div>${f.photos.length > 2 ? `<button type="button" class="slide prev" data-slide="-1" aria-label="前の写真" hidden></button><button type="button" class="slide next" data-slide="1" aria-label="次の写真"></button>` : ""}</div>` : ""}
       ${note ? `<p class="photo-note">${note}</p>` : ""}
       <h3 tabindex="-1">${PHOTOS ? esc(name) : `<a href="spot/${f.id}/">${esc(name)}</a>`}${tag ? `<small>${esc(tag)}</small>` : ""}</h3>
       <p class="address">${esc(f.address)}</p>
@@ -100,15 +100,19 @@
     </article>`;
   }
 
-  // 画面に近づいた写真だけを読み込む
+  function loadPhotos(strip, count) {
+    for (const img of [...strip.querySelectorAll("img")].slice(0, count)) {
+      if (!img.dataset.src) continue;
+      img.src = img.dataset.src;
+      img.removeAttribute("data-src");
+    }
+  }
+  // 画面に近づいたら、見えている2枚だけを読み込む(残りは横に送り始めたとき)
   const loader = new IntersectionObserver(entries => {
     for (const { isIntersecting, target } of entries) {
       if (!isIntersecting) continue;
       loader.unobserve(target);
-      for (const img of target.querySelectorAll("img[data-src]")) {
-        img.src = img.dataset.src;
-        img.removeAttribute("data-src");
-      }
+      loadPhotos(target, 2);
     }
   }, { rootMargin: "300px 0px" });
 
@@ -316,9 +320,23 @@
     const button = e.target.closest("button");
     if (!button) return;
     const { id } = button.closest(".card").dataset;
-    if (button.dataset.photo) openViewer(byId.get(id), +button.dataset.photo);
+    if (button.dataset.slide) {
+      const strip = button.parentElement.firstElementChild;
+      strip.scrollBy({ left: button.dataset.slide * strip.clientWidth, behavior: calm.matches ? "auto" : "smooth" });
+    } else if (button.dataset.photo) openViewer(byId.get(id), +button.dataset.photo);
     else showOnMap(id);
   });
+  for (const type of ["pointerover", "touchstart", "focusin", "scroll"]) {
+    $("cards").addEventListener(type, e => {
+      const strip = e.target.closest?.(".strip")?.firstElementChild;
+      if (!strip) return;
+      loadPhotos(strip);
+      const [prev, next] = strip.parentElement.querySelectorAll(".slide");
+      if (type !== "scroll" || !prev) return;
+      prev.hidden = strip.scrollLeft < 8;
+      next.hidden = strip.scrollLeft > strip.scrollWidth - strip.clientWidth - 8;
+    }, { passive: true, capture: true });
+  }
   if (matchMedia("(hover: hover)").matches) {
     for (const [type, on] of [["mouseover", true], ["mouseout", false]]) {
       $("cards").addEventListener(type, e => {
