@@ -23,7 +23,7 @@ python3 tools/build_public.py          # public/ に生成(Pillow不要)
 
 ```
 data/facilities.json   正本データ(CSVは同内容の確認用)
-data/photo-sources.json  2026-12-22に差し替え・追加した35施設の写真の取得元
+data/photo-sources.json  差し替え・追加した写真の取得元(施設id→写真の順のURL。nullは最初のZIPからの写真で取得元不明)
 tools/build.py         データとサムネイルの生成(要 Pillow)
 tools/build_public.py  写真なしの一般公開版の生成
 site/                  写真つきの手元用。このまま一般公開しない
@@ -31,7 +31,7 @@ site/                  写真つきの手元用。このまま一般公開しな
   js/data.js           生成物。直接編集しない
   js/prefectures.js    都道府県界(地図タイルが届かないときの下地)
   vendor/leaflet/      地図ライブラリ 1.9.4
-  assets/              元写真387枚(リポジトリには含めない)
+  assets/              元写真417枚(リポジトリには含めない)
   thumbs/              一覧用サムネイル(生成物。同上)
 ```
 
