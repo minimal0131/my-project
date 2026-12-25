@@ -177,6 +177,15 @@ if (Date.now() < Date.parse('2027-04-01T00:00:00+09:00')) document.documentEleme
       <label class="check"><input type="checkbox" name="希望のメニュー[]" value="相談して決めたい">相談して決めたい</label>
     </fieldset>
     <div><label for="f-time">連絡のつきやすい時間</label><input id="f-time" name="連絡のつきやすい時間" placeholder="例：平日の18時以降" maxlength="80"></div>
+    <fieldset class="cancel"><legend>取り消し料<span class="must">必須</span></legend>
+      <p class="note" id="cancel-note">お店からのご連絡でご予約が決まったあとに取り消す場合にかかります。</p>
+      <dl>
+        <div><dt data-kari>2027年11月30日まで</dt><dd data-kari>無料</dd></div>
+        <div><dt data-kari>2027年12月1日〜31日</dt><dd data-kari>料金の50％</dd></div>
+        <div><dt data-kari>2028年1月1日から</dt><dd data-kari>料金の100％</dd></div>
+      </dl>
+      <label class="check" for="f-cancel"><input type="checkbox" id="f-cancel" name="取り消し料への同意" value="同意する" required aria-describedby="cancel-note">取り消し料に同意します</label>
+    </fieldset>
     <p class="note">お預かりしたお名前と電話番号は、成人式のご予約の確認とご連絡だけに使います。</p>
     <button class="btn" type="submit">仮の申し込みを送る</button>
   </form>

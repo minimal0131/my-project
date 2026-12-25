@@ -128,6 +128,11 @@ input:not([type=checkbox]), select {
 }
 .check { display: flex; align-items: center; gap: 12px; min-height: 46px; font-weight: 500; }
 .check input { width: 22px; height: 22px; accent-color: var(--plum); flex: none; margin: 0; }
+.cancel dl { margin: 12px 0 8px; border-bottom: 1px solid var(--line); }
+.cancel dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding: 9px 0; border-top: 1px solid var(--line); }
+.cancel dt { font-weight: 500; }
+.cancel dd { margin: 0; font-weight: 700; }
+.cancel .check { font-weight: 700; }
 .must { color: var(--shu); font-size: 14px; margin-left: .6em; }
 .trap { position: absolute; left: -9999px; }
 form .btn { width: 100%; }
