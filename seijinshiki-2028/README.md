@@ -26,3 +26,11 @@
 ## 早割
 
 日本時間の2027年4月1日0時に、早割の表示は自動で消えます。日付は `index.html` の先頭にあります。
+
+## 仮の写真
+
+[ぱくたそ](https://www.pakutaso.com/)の無料素材です（© すしぱく）。使うときは[利用規約](https://www.pakutaso.com/userpolicy.html)に従ってください。お店の仕上がりの写真として公開することはできません。公開する前に、お店の写真に差し替えます。リポジトリには小さいサイズ（長辺800px前後）だけを入れています。
+
+- `furisode.jpg`: https://www.pakutaso.com/20181247337post-18856.html
+- `obi.jpg`: https://www.pakutaso.com/20181245337post-18855.html
+- `hair.jpg`: https://www.pakutaso.com/20220158001post-38682.html

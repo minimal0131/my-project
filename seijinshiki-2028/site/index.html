@@ -36,8 +36,8 @@ if (Date.now() < Date.parse('2027-04-01T00:00:00+09:00')) document.documentEleme
       <a class="btn line" href="#tel">電話で申し込む</a>
     </div>
   </div>
-  <!-- 写真が届いたら img/furisode.svg を差し替える -->
-  <div class="hero-pic"><img src="img/furisode.svg" alt="衣桁に掛けた、花柄の振袖" width="900" height="1125"></div>
+  <!-- 仮の素材。お店の写真が届いたら img/furisode.jpg を差し替え、「写真はイメージです」を消す -->
+  <figure class="hero-pic"><img src="img/furisode.jpg" alt="花柄の振袖を着て、金色のバッグを持つ人の足元" width="1600" height="1067"><figcaption>写真はイメージです</figcaption></figure>
 </header>
 
 <main>
@@ -94,14 +94,12 @@ if (Date.now() < Date.parse('2027-04-01T00:00:00+09:00')) document.documentEleme
 
 <section class="band mist" id="photos"><div class="wrap">
   <h2>仕上がりの写真</h2>
-  <p class="lead"><span data-kari>写真が届くまで、絵を仮に入れています。</span></p>
+  <p class="lead"><span data-kari>お店の写真が届くまで、無料素材の写真を仮に入れています。当店の仕上がりではありません。</span></p>
   <!-- 写真が届いたら、ご本人の許可があるものだけに差し替える -->
   <div class="photos">
-    <figure><img src="img/furisode.svg" alt="" style="object-position:50% 100%;transform:scale(1.5);transform-origin:50% 88%"><figcaption data-kari>振袖の全身</figcaption></figure>
-    <figure><img src="img/furisode.svg" alt="" style="transform:scale(2);transform-origin:12% 66%"><figcaption data-kari>ヘア（後ろ）</figcaption></figure>
-    <figure><img src="img/furisode.svg" alt="" style="transform:scale(2.4);transform-origin:88% 64%"><figcaption data-kari>ヘア（横）</figcaption></figure>
-    <figure><img src="img/furisode.svg" alt="" style="transform:scale(2.2);transform-origin:50% 92%"><figcaption data-kari>帯結び</figcaption></figure>
-    <figure><img src="img/furisode.svg" alt="" style="transform:scale(2);transform-origin:50% 8%"><figcaption data-kari>男性の袴</figcaption></figure>
+    <figure><img src="img/obi.jpg" alt="振袖で歩く人たちの後ろ姿" loading="lazy"><figcaption data-kari>振袖と帯</figcaption></figure>
+    <figure><img src="img/hair.jpg" alt="着物姿の人のまとめ髪を後ろから見たところ" loading="lazy" style="object-position:70% 20%"><figcaption data-kari>ヘア</figcaption></figure>
+    <figure><img src="img/furisode.jpg" alt="振袖の袖とバッグ" loading="lazy" style="object-position:50% 45%"><figcaption data-kari>袖と小物</figcaption></figure>
   </div>
 </div></section>
 
